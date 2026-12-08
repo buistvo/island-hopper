@@ -1,0 +1,57 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 D:/git/course/island-hopper
+
+
+ Test Files  5 passed (5)
+      Tests  54 passed (54)
+   Start at  14:54:08
+   Duration  6.36s (environment 59%, tests 22%, setup 15%, import 3%, transform 1%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 27 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-C-V9Au1y.css    5.58 kB │ gzip:  1.81 kB
+dist/assets/index-DjK05vwx.js   230.29 kB │ gzip: 72.28 kB
+
+[32m✓ built in 264ms[39m
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 9 tests using 8 workers
+
+  ok 7 [chromium] › tests\e2e\journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (1.1s)
+  ok 3 [chromium] › tests\e2e\postcard.spec.ts:51:3 › with clipboard access › the postcard can be opened and copied with the keyboard only (1.2s)
+  ok 8 [chromium] › tests\e2e\postcard.spec.ts:93:1 › says what to do when copying fails (2.0s)
+  ok 9 [chromium] › tests\e2e\postcard.spec.ts:108:1 › after a reload the postcard is closed and the trip is still there (1.5s)
+  ok 1 [chromium] › tests\e2e\journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (3.0s)
+  ok 6 [chromium] › tests\e2e\journey.spec.ts:47:1 › the trip survives a page reload (2.8s)
+  ok 5 [chromium] › tests\e2e\postcard.spec.ts:25:3 › with clipboard access › write the postcard, see it follow the trip, and copy it (3.2s)
+  ok 4 [chromium] › tests\e2e\postcard.spec.ts:70:5 › with clipboard access › at 320 CSS pixels wide › a six-stop postcard fits, wraps and can be copied (3.4s)
+  ok 2 [chromium] › tests\e2e\journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (3.6s)
+
+  9 passed (8.7s)

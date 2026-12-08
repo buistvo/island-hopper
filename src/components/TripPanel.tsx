@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
 interface TripPanelProps {
   trip: Trip;
   status: string;
+  /** Changes with every announcement, so a repeated message is announced again. */
+  statusKey: number;
+  onAnnounce: (message: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
@@ -19,8 +23,21 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({
+  trip,
+  status,
+  statusKey,
+  onAnnounce,
+  onRemove,
+  onMove,
+  onReset,
+}: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  const [postcardOpen, setPostcardOpen] = useState(false);
+  // An empty trip closes the postcard, and it stays closed when stops are added again.
+  if (postcardOpen && trip.length === 0) {
+    setPostcardOpen(false);
+  }
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -87,7 +104,7 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
       </div>
 
       <p role="status" className="trip__status">
-        {status}
+        {status && <span key={statusKey}>{status}</span>}
       </p>
 
       <TripMap trip={trip} />
@@ -146,6 +163,27 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
             );
           })}
         </ol>
+      )}
+
+      {trip.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="button button--postcard"
+            aria-expanded={postcardOpen}
+            aria-controls="postcard"
+            onClick={() => setPostcardOpen(!postcardOpen)}
+          >
+            Write my postcard
+          </button>
+          {postcardOpen && (
+            <Postcard
+              id="postcard"
+              stops={trip.map((id) => findDestination(id)).filter((destination) => destination !== undefined)}
+              onAnnounce={onAnnounce}
+            />
+          )}
+        </>
       )}
 
       {trip.length > 0 &&

@@ -14,7 +14,9 @@ function nameOf(id: string): string {
 
 export default function App() {
   const [trip, setTrip] = useState<Trip>(() => loadTrip(KNOWN_IDS));
-  const [status, setStatus] = useState('');
+  // The id changes with every message, so repeating the same message is announced again.
+  const [status, setStatusState] = useState({ text: '', id: 0 });
+  const setStatus = (text: string) => setStatusState((previous) => ({ text, id: previous.id + 1 }));
 
   useEffect(() => {
     saveTrip(trip);
@@ -51,7 +53,15 @@ export default function App() {
       <Header />
       <main className="layout">
         <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
-        <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
+        <TripPanel
+          trip={trip}
+          status={status.text}
+          statusId={status.id}
+          onStatus={setStatus}
+          onRemove={handleRemove}
+          onMove={handleMove}
+          onReset={handleReset}
+        />
       </main>
       <footer className="site-footer">
         <p>Island Hopper is a practice app. Your trip is saved only in this browser.</p>

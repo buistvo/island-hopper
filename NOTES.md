@@ -45,7 +45,10 @@ Tokens: · Time: · Times I stepped in:
 
 | Version | What I changed | What I expected | What happened |
 | ------- | -------------- | --------------- | ------------- |
-| 0.1.0   |                |                 |               |
+| 0.1.0   | Step 1 restates the goal in one sentence, then lists requirements and acceptance criteria. Also set `name` to `buistvo-delivery-pack` in `apm.yml` | The first message has a one-sentence goal, a numbered requirements list and the criteria numbered as in the issue | |
+| 0.1.1   | Ask about `[NEEDS CLARIFICATION]` (or anything it would guess) in one message, then end the turn; no branch, commands or files before the answer. Removed the hint sentence from the issue | The turn ends on the question, with no branch or files, even without the hint | |
+| 0.1.2   | New step 3: write `.verification/issue-<n>/plan.md` (per criterion: how it's met, proving test, evidence type; files; clarification answer; risks) before any code | `plan.md` exists before the first edit in `src/` or `tests/` | |
+| 0.1.3   | Write `tasks.md` next to `plan.md` as a checklist, tick each task as soon as it's done | `tasks.md` is written with the plan, ticked during the run, all ticked before the commit | |
 
 ## E. Run it twice
 

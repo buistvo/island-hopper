@@ -1,0 +1,11 @@
+
+> island-hopper@1.0.0 evidence
+> playwright test -c playwright.evidence.config.ts tests/evidence/issue-1.spec.ts
+
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop] › tests\evidence\issue-1.spec.ts:8:1 › write and copy a trip postcard (4.1s)
+  ok 2 [small-screen] › tests\evidence\issue-1.spec.ts:8:1 › write and copy a trip postcard (3.3s)
+
+  2 passed (13.0s)

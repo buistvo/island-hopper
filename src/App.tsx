@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import DestinationList from './components/DestinationList';
 import Header from './components/Header';
 import TripPanel from './components/TripPanel';
 import { DESTINATIONS, findDestination } from './data/destinations';
+import { formatPostcard, postcardLines } from './lib/postcard';
 import { loadTrip, saveTrip } from './lib/storage';
 import { addStop, moveStop, removeStop, type Direction, type Trip } from './lib/trip';
 
@@ -15,6 +17,8 @@ function nameOf(id: string): string {
 export default function App() {
   const [trip, setTrip] = useState<Trip>(() => loadTrip(KNOWN_IDS));
   const [status, setStatus] = useState('');
+  // Not saved: the postcard is derived from the trip and starts closed on every visit.
+  const [postcardOpen, setPostcardOpen] = useState(false);
 
   useEffect(() => {
     saveTrip(trip);
@@ -27,7 +31,9 @@ export default function App() {
   };
 
   const handleRemove = (id: string) => {
-    setTrip(removeStop(trip, id));
+    const next = removeStop(trip, id);
+    setTrip(next);
+    if (next.length === 0) setPostcardOpen(false);
     setStatus(`Removed ${nameOf(id)} from My Trip.`);
   };
 
@@ -40,7 +46,21 @@ export default function App() {
 
   const handleReset = () => {
     setTrip([]);
+    setPostcardOpen(false);
     setStatus('Trip reset. All stops removed.');
+  };
+
+  const handleCopyPostcard = async () => {
+    const stops = trip.map(findDestination).filter((stop) => stop !== undefined);
+    const text = formatPostcard(postcardLines(stops));
+    // Empty the live region first so pressing Copy again announces the message again.
+    flushSync(() => setStatus(''));
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus('Postcard copied.');
+    } catch {
+      setStatus("Couldn't copy. Select the text and copy it yourself.");
+    }
   };
 
   return (
@@ -51,7 +71,16 @@ export default function App() {
       <Header />
       <main className="layout">
         <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
-        <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
+        <TripPanel
+          trip={trip}
+          status={status}
+          onRemove={handleRemove}
+          onMove={handleMove}
+          onReset={handleReset}
+          postcardOpen={postcardOpen}
+          onWritePostcard={() => setPostcardOpen(true)}
+          onCopyPostcard={() => void handleCopyPostcard()}
+        />
       </main>
       <footer className="site-footer">
         <p>Island Hopper is a practice app. Your trip is saved only in this browser.</p>

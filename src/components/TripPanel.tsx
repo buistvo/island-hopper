@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { findDestination } from '../data/destinations';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
@@ -10,6 +12,7 @@ interface TripPanelProps {
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
+  onAnnounce: (message: string) => void;
 }
 
 /** Which control should receive focus after the next render. */
@@ -19,12 +22,20 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, onRemove, onMove, onReset, onAnnounce }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  // Not saved anywhere: the postcard is closed again after a reload.
+  const [postcardOpen, setPostcardOpen] = useState(false);
+  const postcardHeadingRef = useRef<HTMLHeadingElement>(null);
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
+
+  // The postcard closes when the trip becomes empty, and stays closed until it is written again.
+  if (postcardOpen && trip.length === 0) {
+    setPostcardOpen(false);
+  }
 
   useEffect(() => {
     const target = pendingFocus.current;
@@ -67,6 +78,11 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
     pendingFocus.current = { kind: 'heading' };
     setConfirming(false);
     onReset();
+  };
+
+  const handleWritePostcard = () => {
+    flushSync(() => setPostcardOpen(true));
+    postcardHeadingRef.current?.focus();
   };
 
   const handleCancelReset = () => {
@@ -146,6 +162,20 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
             );
           })}
         </ol>
+      )}
+
+      {trip.length > 0 && (
+        <button type="button" className="button button--postcard" onClick={handleWritePostcard}>
+          Write my postcard
+        </button>
+      )}
+
+      {postcardOpen && trip.length > 0 && (
+        <Postcard
+          stops={trip.map((id) => findDestination(id)).filter((destination) => destination !== undefined)}
+          headingRef={postcardHeadingRef}
+          onAnnounce={onAnnounce}
+        />
       )}
 
       {trip.length > 0 &&
